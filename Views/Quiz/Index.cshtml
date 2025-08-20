@@ -1,0 +1,200 @@
+@{
+    ViewData["Title"] = "Take Quiz";
+}
+
+<div id="quizContainer">
+    <div class="quiz-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="mb-0">
+                    <i class="fas fa-clipboard-question me-2 text-primary"></i>Quiz Challenge
+                </h2>
+                <small class="text-muted">Average Difficulty: @ViewBag.AverageDifficulty</small>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="timer-display">
+                    <i class="fas fa-clock me-2 text-warning"></i>
+                    <span id="timer" class="fw-bold">00:00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="progress mb-4">
+        <div id="progressBar" class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div>
+    </div>
+
+    <div id="questionCard" class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span id="questionNumber" class="fw-semibold">Question 1 of @ViewBag.TotalQuestions</span>
+            <span id="difficultyBadge" class="badge bg-secondary">Difficulty: 1</span>
+        </div>
+        <div class="card-body">
+            <h5 id="questionText" class="card-title mb-4">Loading question...</h5>
+            <div id="optionsContainer" class="d-grid gap-2">
+                <!-- Options will be populated by JavaScript -->
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-between">
+            <button id="prevBtn" class="btn btn-outline-secondary" disabled>
+                <i class="fas fa-arrow-left me-2"></i>Previous
+            </button>
+            <button id="nextBtn" class="btn btn-primary">
+                Next<i class="fas fa-arrow-right ms-2"></i>
+            </button>
+            <button id="submitBtn" class="btn btn-success" style="display: none;">
+                <i class="fas fa-check me-2"></i>Submit Quiz
+            </button>
+        </div>
+    </div>
+
+    <div id="loadingSpinner" class="text-center py-5" style="display: none;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Submitting your quiz...</p>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const questions = @Html.Raw(ViewBag.Questions);
+    let currentQuestionIndex = 0;
+    let answers = new Array(questions.length).fill(-1);
+    let startTime = Date.now();
+    let timerInterval;
+
+    // Initialize quiz
+    document.addEventListener('DOMContentLoaded', function() {
+        startTimer();
+        displayQuestion(0);
+        updateProgress();
+    });
+
+    function startTimer() {
+        timerInterval = setInterval(function() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    function displayQuestion(index) {
+        const question = questions[index];
+        document.getElementById('questionNumber').textContent = `Question ${index + 1} of ${questions.length}`;
+        document.getElementById('questionText').textContent = question.questionText;
+        document.getElementById('difficultyBadge').textContent = `Difficulty: ${question.difficulty}`;
+        
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = '';
+        
+        question.options.forEach((option, optionIndex) => {
+            const button = document.createElement('button');
+            button.className = 'btn btn-outline-primary text-start';
+            button.innerHTML = `<strong>${String.fromCharCode(65 + optionIndex)}.</strong> ${option}`;
+            button.onclick = () => selectAnswer(optionIndex);
+            
+            if (answers[index] === optionIndex) {
+                button.classList.remove('btn-outline-primary');
+                button.classList.add('btn-primary');
+            }
+            
+            optionsContainer.appendChild(button);
+        });
+        
+        updateNavigationButtons();
+    }
+
+    function selectAnswer(optionIndex) {
+        answers[currentQuestionIndex] = optionIndex;
+        displayQuestion(currentQuestionIndex);
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const answeredCount = answers.filter(a => a !== -1).length;
+        const percentage = (answeredCount / questions.length) * 100;
+        document.getElementById('progressBar').style.width = percentage + '%';
+    }
+
+    function updateNavigationButtons() {
+        document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+        
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        if (currentQuestionIndex === questions.length - 1) {
+            nextBtn.style.display = 'none';
+            submitBtn.style.display = 'inline-block';
+        } else {
+            nextBtn.style.display = 'inline-block';
+            submitBtn.style.display = 'none';
+        }
+    }
+
+    document.getElementById('prevBtn').onclick = function() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            displayQuestion(currentQuestionIndex);
+        }
+    };
+
+    document.getElementById('nextBtn').onclick = function() {
+        if (currentQuestionIndex < questions.length - 1) {
+            currentQuestionIndex++;
+            displayQuestion(currentQuestionIndex);
+        }
+    };
+
+    document.getElementById('submitBtn').onclick = function() {
+        const unansweredCount = answers.filter(a => a === -1).length;
+        if (unansweredCount > 0) {
+            if (!confirm(`You have ${unansweredCount} unanswered questions. Submit anyway?`)) {
+                return;
+            }
+        }
+        
+        submitQuiz();
+    };
+
+    function submitQuiz() {
+        clearInterval(timerInterval);
+        const timeSpent = Math.floor((Date.now() - startTime) / 1000);
+        
+        document.getElementById('quizContainer').style.display = 'none';
+        document.getElementById('loadingSpinner').style.display = 'block';
+        
+        const submission = {
+            questionIds: questions.map(q => q.id),
+            answers: answers,
+            timeSpent: timeSpent
+        };
+        
+        fetch('@Url.Action("Submit", "Quiz")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(submission)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = data.redirectUrl;
+            } else {
+                alert('Error submitting quiz. Please try again.');
+                document.getElementById('quizContainer').style.display = 'block';
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error submitting quiz. Please try again.');
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('loadingSpinner').style.display = 'none';
+        });
+    }
+</script>
+}

@@ -1,0 +1,149 @@
+@{
+    ViewData["Title"] = "Quiz Dashboard";
+}
+
+<div class="dashboard-header mb-4">
+    <h2 class="mb-0">
+        <i class="fas fa-tachometer-alt me-2 text-primary"></i>Quiz Dashboard
+    </h2>
+    <p class="text-muted">Track your quiz performance and progress over time</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center p-4 border rounded bg-white">
+            <div class="stat-icon text-primary mb-2">
+                <i class="fas fa-clipboard-check fa-2x"></i>
+            </div>
+            <div class="h3 text-primary mb-0">0</div>
+            <small class="text-muted">Quizzes Taken</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center p-4 border rounded bg-white">
+            <div class="stat-icon text-success mb-2">
+                <i class="fas fa-percentage fa-2x"></i>
+            </div>
+            <div class="h3 text-success mb-0">0%</div>
+            <small class="text-muted">Average Score</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center p-4 border rounded bg-white">
+            <div class="stat-icon text-warning mb-2">
+                <i class="fas fa-clock fa-2x"></i>
+            </div>
+            <div class="h3 text-warning mb-0">0s</div>
+            <small class="text-muted">Avg Time/Question</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center p-4 border rounded bg-white">
+            <div class="stat-icon text-info mb-2">
+                <i class="fas fa-chart-line fa-2x"></i>
+            </div>
+            <div class="h3 text-info mb-0">0</div>
+            <small class="text-muted">Avg Difficulty</small>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-area me-2"></i>Performance Over Time
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Quiz History Yet</h5>
+                    <p class="text-muted">Take your first quiz to see performance trends and analytics here.</p>
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+                        <i class="fas fa-play me-2"></i>Start Your First Quiz
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Quiz Results
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center py-4">
+                    <i class="fas fa-clipboard-list fa-2x text-muted mb-3"></i>
+                    <p class="text-muted">No recent quiz results to display.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-trophy me-2"></i>Achievements
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="achievement-list">
+                    <div class="achievement-item d-flex align-items-center p-3 mb-2 bg-light rounded">
+                        <div class="achievement-icon me-3">
+                            <i class="fas fa-medal text-muted fa-2x"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">First Quiz</h6>
+                            <small class="text-muted">Complete your first quiz</small>
+                        </div>
+                    </div>
+                    
+                    <div class="achievement-item d-flex align-items-center p-3 mb-2 bg-light rounded">
+                        <div class="achievement-icon me-3">
+                            <i class="fas fa-star text-muted fa-2x"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">Perfect Score</h6>
+                            <small class="text-muted">Score 100% on any quiz</small>
+                        </div>
+                    </div>
+                    
+                    <div class="achievement-item d-flex align-items-center p-3 mb-2 bg-light rounded">
+                        <div class="achievement-icon me-3">
+                            <i class="fas fa-fire text-muted fa-2x"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-muted">Quiz Streak</h6>
+                            <small class="text-muted">Take 5 quizzes in a row</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-target me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+                        <i class="fas fa-play me-2"></i>Take New Quiz
+                    </a>
+                    <a href="@Url.Action("Index", "Questions")" class="btn btn-outline-secondary">
+                        <i class="fas fa-book me-2"></i>Browse Questions
+                    </a>
+                    <a href="@Url.Action("Index", "Questions", new { difficulty = 8 })" class="btn btn-outline-warning">
+                        <i class="fas fa-fire me-2"></i>Challenge Mode
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
